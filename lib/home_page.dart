@@ -27,7 +27,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Notes'),
+        title: Text('Your Notes'),
       ),
       body: listNotes.isNotEmpty ? ListView.builder(
         itemCount: listNotes.length,
@@ -44,6 +44,17 @@ class _HomePageState extends State<HomePage> {
              crossAxisAlignment: CrossAxisAlignment.start,
              children: [
                ListTile(
+                 ////update
+                 onTap: (){
+                   titleController.text = listNotes[index].title;
+                   descController.text = listNotes[index].desc;
+                   showModalBottomSheet(
+                       context: context,
+                       isScrollControlled: true,
+                       builder: (_){
+                         return bottomSheetContent(isUpdate: true, mIndex: index);
+                       });
+                 },
                  leading: Container(
                    width: 65,
                    decoration: BoxDecoration(
@@ -63,8 +74,23 @@ class _HomePageState extends State<HomePage> {
 
                    ),
                  ),
-                 title: Text(listNotes[index].title),
-                 subtitle: Text(createdAtTime),
+                 title: Text(
+                   listNotes[index].title,
+                   style: TextStyle(fontWeight: FontWeight.bold),
+                 ),
+                 subtitle: Text(
+                     createdAtTime,
+                   style: TextStyle(color: Colors.grey),
+                 ),
+                 trailing: IconButton(
+                     onPressed: (){
+                       ///delete
+                       listNotes.removeAt(index);
+                       setState(() {
+
+                       });
+                     },
+                     icon: Icon(Icons.delete, color: Colors.pink.withOpacity(0.3),size: 30,)),
                ),
                Padding(
                  padding: const EdgeInsets.symmetric(horizontal: 12.0),
@@ -79,70 +105,93 @@ class _HomePageState extends State<HomePage> {
       ),
       floatingActionButton: FloatingActionButton(
           onPressed: (){
+            titleController.text = "";
+            descController.text = "";
+
             showModalBottomSheet(
                 context: context,
+                isScrollControlled: true,
                 builder: (_){
-                  return Container(
-                    height: MediaQuery.of(context).size.height*0.5,
-                    padding: EdgeInsets.all(11),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        TextField(
-                          controller: titleController,
-                          decoration: InputDecoration(
-                            label: Text('Title'),
-                            hintText: "Enter title here..",
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(11)
-                            )
-                          ),
-                        ),
-                        SizedBox(height: 11,),
-                        TextField(
-                          controller: descController,
-                          maxLines: 7,
-                          minLines: 4,
-                          decoration: InputDecoration(
-                              label: Text('Desc'),
-                              hintText: "Enter desc here..",
-                              border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(11)
-                              )
-                          ),
-                        ),
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                          ElevatedButton(
-                              onPressed: (){
-                                var newNote = NoteModel(
-                                    title: titleController.text,
-                                    desc: descController.text,
-                                    createdAt: DateTime.now().microsecondsSinceEpoch);
-
-                                listNotes.add(newNote);
-                                setState(() {
-
-                                });
-
-                                Navigator.pop(context);
-                              },
-                              child: Text('Add')),
-                          ElevatedButton(
-                              onPressed: (){
-                                Navigator.pop(context);
-                              },
-                              child: Text('Cancel'))
-                        ],)
-
-                      ],
-
-                    )
-                  );
+                  return bottomSheetContent();
                 });
           },
       child: Icon(Icons.add)
       ),
     );
   }
+  Widget bottomSheetContent({bool isUpdate = false, int mIndex = -1}){
+    return Container(
+        height: MediaQuery.of(context).size.height*0.5+MediaQuery.of(context).viewInsets.bottom,
+        padding: EdgeInsets.only(top: 11, left: 11, right: 11, bottom: 11+MediaQuery.of(context).viewInsets.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.edit_note),
+                  SizedBox(width: 8,),
+                  Text(isUpdate ? "Update Notes" : "Add Note", style: TextStyle(fontSize: 25),),
+
+                ]),
+            SizedBox(height: 20,),
+            TextField(
+              controller: titleController,
+              decoration: InputDecoration(
+                  label: Text('Title'),
+                  hintText: "Enter title here..",
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(11)
+                  )
+              ),
+            ),
+            SizedBox(height: 11,),
+            TextField(
+              controller: descController,
+              maxLines: 7,
+              minLines: 4,
+              decoration: InputDecoration(
+                  label: Text('Desc'),
+                  hintText: "Enter desc here..",
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(11)
+                  )
+              ),
+            ),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                ElevatedButton(
+                    onPressed: (){
+                      var mNote = NoteModel(
+                          title: titleController.text,
+                          desc: descController.text,
+                          createdAt: DateTime.now().microsecondsSinceEpoch);
+
+                      if(isUpdate){
+                        listNotes[mIndex] = mNote;
+                      } else {
+                        listNotes.add(mNote);
+                      }
+
+                      setState(() {
+
+                      });
+
+                      Navigator.pop(context);
+                    },
+                    child: Text(!isUpdate ? 'Add' : 'Update')),
+                ElevatedButton(
+                    onPressed: (){
+                      Navigator.pop(context);
+                    },
+                    child: Text('Cancel'))
+              ],)
+
+          ],
+
+        )
+    );
+  }
 }
+
+
